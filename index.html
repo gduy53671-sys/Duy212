@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🚗 Lái Ô Tô Bíp Bíp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fde8b3 0%, #fbc87a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', cursive, sans-serif;
+            padding: 12px;
+            touch-action: pan-y;
+        }
+
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffdca8;
+            padding: 24px 28px 30px 28px;
+            border-radius: 80px 80px 50px 50px;
+            box-shadow: 0 20px 0 #b8824a, 0 30px 40px rgba(0, 0, 0, 0.35);
+            border: 8px solid #ffb882;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: #4d2b12;
+            text-shadow: 4px 4px 0 #ffb882, 6px 6px 0 rgba(0,0,0,0.1);
+            margin-bottom: 8px;
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        .game-title .sub {
+            font-size: 1rem;
+            color: #6b3f1f;
+            text-shadow: none;
+            display: block;
+            margin-top: -6px;
+            letter-spacing: 6px;
+            opacity: 0.8;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            background: #9fd9ff;
+            border-radius: 50px 50px 30px 30px;
+            box-shadow: inset 0 -8px 0 #6f9bc0, 0 10px 25px rgba(0, 0, 0, 0.25);
+            border: 6px solid #ffd966;
+            touch-action: none;
+            cursor: grab;
+            margin: 0 auto;
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 0 4px;
+        }
+
+        .score-box {
+            background: #fef7d2;
+            padding: 12px 24px;
+            border-radius: 60px;
+            border: 5px solid #ffaa5e;
+            box-shadow: 0 8px 0 #b16f3a;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #4d2b12;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .score-box span {
+            background: #ffdbb5;
+            padding: 0 16px;
+            border-radius: 40px;
+            font-size: 1.8rem;
+            min-width: 60px;
+            text-align: center;
+            color: #3f2b14;
+        }
+
+        .score-box .level {
+            background: #ffaa5e;
+            color: #2f1d0c;
+            font-size: 1.4rem;
+            padding: 0 16px;
+            border-radius: 40px;
+            box-shadow: inset 0 -3px 0 #b16f3a;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            background: #fcd38d;
+            border: 5px solid #ffb159;
+            border-radius: 70px;
+            padding: 8px 28px;
+            font-size: 3.2rem;
+            font-weight: bold;
+            color: #3d2410;
+            box-shadow: 0 8px 0 #aa6f34;
+            cursor: pointer;
+            transition: all 0.04s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 100px;
+            line-height: 1;
+            touch-action: manipulation;
+            background: #ffe3a8;
+            letter-spacing: 4px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .ctrl-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #aa6f34;
+            background: #fbc97a;
+        }
+
+        .ctrl-btn-left::before {
+            content: "◀";
+            font-size: 2.8rem;
+            margin-right: 6px;
+        }
+        .ctrl-btn-right::after {
+            content: "▶";
+            font-size: 2.8rem;
+            margin-left: 6px;
+        }
+
+        .dashboard-bottom {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+            padding: 0 4px;
+        }
+
+        .restart-btn {
+            background: #ffb07c;
+            border: none;
+            border-radius: 80px;
+            padding: 14px 50px;
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #2f1d0c;
+            box-shadow: 0 9px 0 #a55f2e;
+            cursor: pointer;
+            transition: all 0.06s ease;
+            border: 4px solid #ffddb0;
+            font-family: inherit;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 10;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .restart-btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 2px 0 #a55f2e;
+        }
+
+        .restart-btn:hover {
+            background: #ffc489;
+        }
+
+        @media (max-width: 780px) {
+            .game-container {
+                padding: 16px 16px 22px 16px;
+                border-radius: 50px;
+            }
+            .game-title {
+                font-size: 1.8rem;
+            }
+            .game-title .sub {
+                font-size: 0.8rem;
+            }
+            .score-box {
+                font-size: 1.2rem;
+                padding: 8px 14px;
+                gap: 8px;
+            }
+            .score-box span {
+                font-size: 1.4rem;
+                min-width: 50px;
+                padding: 0 10px;
+            }
+            .score-box .level {
+                font-size: 1.1rem;
+                padding: 0 12px;
+            }
+            .restart-btn {
+                font-size: 1.4rem;
+                padding: 12px 30px;
+                min-width: 150px;
+            }
+            .ctrl-btn {
+                font-size: 2.2rem;
+                min-width: 70px;
+                padding: 6px 16px;
+            }
+            .ctrl-btn-left::before,
+            .ctrl-btn-right::after {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .dashboard-top {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .control-buttons {
+                justify-content: center;
+            }
+            .score-box {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .ctrl-btn {
+                min-width: 90px;
+                font-size: 2.8rem;
+                padding: 10px 12px;
+                flex: 1;
+            }
+            .game-title {
+                font-size: 1.5rem;
+            }
+            .game-title .sub {
+                font-size: 0.7rem;
+            }
+            .dashboard-bottom {
+                margin-top: 12px;
+            }
+            .restart-btn {
+                font-size: 1.3rem;
+                padding: 10px 20px;
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .ctrl-btn {
+                min-width: 70px;
+                font-size: 2.2rem;
+                padding: 6px 8px;
+            }
+            .game-title {
+                font-size: 1.2rem;
+            }
+            .game-title .sub {
+                font-size: 0.6rem;
+            }
+            .restart-btn {
+                font-size: 1.1rem;
+                padding: 8px 16px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="game-title">
+            🚗 Lái Ô Tô Bíp Bíp
+            <span class="sub">✧ Bảo Duy ✧</span>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="506"></canvas>
+
+        <div class="dashboard-top">
+            <div class="score-box">
+                🏆 <span id="scoreDisplay">0</span>
+                <span class="level" id="levelDisplay">⭐ Cấp 1</span>
+            </div>
+
+            <div class="control-buttons">
+                <button class="ctrl-btn ctrl-btn-left" id="btnLeft">Trái</button>
+                <button class="ctrl-btn ctrl-btn-right" id="btnRight">Phải</button>
+            </div>
+        </div>
+
+        <div class="dashboard-bottom">
+            <button class="restart-btn" id="restartBtn">🔄 Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const levelSpan = document.getElementById('levelDisplay');
+            const restartBtn = document.getElementById('restartBtn');
+
+            const W = 900;
+            const H = 506;
+
+            const CAR_WIDTH = 58;
+            const CAR_HEIGHT = 38;
+            const OBSTACLE_SIZE = 38;
+            const MAX_OBSTACLES = 25;
+
+            // Trạng thái
+            let carX = 420;
+            let carY = 410;
+            let obstacles = [];
+            let score = 0;
+            let gameOver = false;
+            let playTime = 0;
+            let frameCount = 0;
+
+            let baseSpeed = 2.8;
+            let speed = baseSpeed;
+            let currentLevel = 1;
+
+            let moveLeft = false;
+            let moveRight = false;
+
+            // ---- Khởi tạo ----
+            function initGame() {
+                carX = (W - CAR_WIDTH) / 2;
+                carY = H - 90;
+                obstacles = [];
+                score = 0;
+                gameOver = false;
+                playTime = 0;
+                frameCount = 0;
+                speed = baseSpeed;
+                currentLevel = 1;
+                moveLeft = false;
+                moveRight = false;
+
+                // Sinh nhiều chướng ngại vật ban đầu
+                for (let i = 0; i < 12; i++) {
+                    const x = 30 + Math.random() * (W - 60 - OBSTACLE_SIZE);
+                    const y = -(i * 70) - 80 - Math.random() * 80;
+                    obstacles.push({ x, y, w: OBSTACLE_SIZE, h: OBSTACLE_SIZE });
+                }
+                updateUI();
+            }
+
+            function updateUI() {
+                scoreSpan.textContent = Math.floor(score);
+                levelSpan.textContent = `⭐ Cấp ${currentLevel}`;
+            }
+
+            // ---- Sinh chướng ngại vật ----
+            function spawnObstacle() {
+                if (gameOver) return;
+                
+                let attempts = 0;
+                let newX;
+                let overlapping;
+                const maxAttempts = 80;
+                
+                do {
+                    newX = 20 + Math.random() * (W - 40 - OBSTACLE_SIZE);
+                    overlapping = false;
+                    
+                    // Kiểm tra không đè lên xe
+                    const carLeft = carX - 30;
+                    const carRight = carX + CAR_WIDTH + 30;
+                    if (newX + OBSTACLE_SIZE > carLeft && newX < carRight) {
+                        overlapping = true;
+                    }
+                    
+                    // Kiểm tra không đè lên obstacle khác
+                    for (let ob of obstacles) {
+                        const distance = Math.abs(ob.x - newX);
+                        if (distance < OBSTACLE_SIZE + 20 && ob.y < 200) {
+                            overlapping = true;
+                            break;
+                        }
+                    }
+                    
+                    attempts++;
+                    if (attempts > maxAttempts) break;
+                } while (overlapping);
+
+                // Nếu không tìm được vị trí, đặt ngẫu nhiên
+                if (attempts > maxAttempts) {
+                    newX = 30 + Math.random() * (W - 60 - OBSTACLE_SIZE);
+                }
+
+                obstacles.push({
+                    x: newX,
+                    y: -OBSTACLE_SIZE - Math.random() * 60,
+                    w: OBSTACLE_SIZE,
+                    h: OBSTACLE_SIZE
+                });
+
+                // Giới hạn số lượng
+                const maxAllowed = MAX_OBSTACLES + Math.floor(currentLevel * 1.5);
+                if (obstacles.length > maxAllowed + 10) {
+                    obstacles = obstacles.slice(-maxAllowed);
+                }
+            }
+
+            // ---- Đảm bảo luôn có đủ chướng ngại vật ----
+            function ensureObstacles() {
+                const minObstacles = Math.min(6 + Math.floor(currentLevel * 1.2), 15);
+                const needToSpawn = minObstacles - obstacles.length;
+                
+                if (needToSpawn > 0 && !gameOver) {
+                    for (let i = 0; i < needToSpawn + 2; i++) {
+                        spawnObstacle();
+                    }
+                }
+            }
+
+            // ---- Cập nhật ----
+            function update() {
+                if (gameOver) return;
+
+                frameCount++;
+                playTime += 1 / 60;
+
+                // Cập nhật cấp độ (nhanh hơn)
+                const newLevel = Math.floor(playTime / 4) + 1;
+                if (newLevel !== currentLevel) {
+                    currentLevel = newLevel;
+                    updateUI();
+                }
+
+                // Tăng tốc độ theo cấp (nhanh hơn)
+                speed = baseSpeed + (currentLevel - 1) * 0.8;
+                if (speed > 12.5) speed = 12.5;
+
+                // Tỷ lệ spawn tăng mạnh theo cấp
+                const spawnRate = 0.04 + (currentLevel - 1) * 0.025;
+                const maxSpawn = Math.min(MAX_OBSTACLES + Math.floor(currentLevel * 1.5), 28);
+
+                // Di chuyển xe
+                if (moveLeft && carX > 2) {
+                    carX -= 6.8;
+                }
+                if (moveRight && carX < W - CAR_WIDTH - 2) {
+                    carX += 6.8;
+                }
+
+                // Cập nhật vị trí obstacles
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const ob = obstacles[i];
+                    ob.y += speed;
+
+                    // Va chạm với xe
+                    if (!gameOver) {
+                        if (ob.x < carX + CAR_WIDTH - 2 &&
+                            ob.x + ob.w > carX + 2 &&
+                            ob.y < carY + CAR_HEIGHT - 2 &&
+                            ob.y + ob.h > carY + 2) {
+                            gameOver = true;
+                            break;
+                        }
+                    }
+
+                    // Xóa khi ra khỏi màn hình và cộng điểm
+                    if (ob.y > H + 50) {
+                        obstacles.splice(i, 1);
+                        if (!gameOver) {
+                            score += 5 + Math.floor(currentLevel * 0.8);
+                            updateUI();
+                        }
+                    }
+                }
+
+                // Sinh chướng ngại vật mới - TĂNG CƯỜNG
+                if (!gameOver) {
+                    // Spawn theo xác suất cao
+                    if (obstacles.length < maxSpawn) {
+                        if (Math.random() < spawnRate) {
+                            spawnObstacle();
+                            // Thỉnh thoảng spawn thêm 1 cái nữa
+                            if (currentLevel > 3 && Math.random() < 0.3) {
+                                spawnObstacle();
+                            }
+                        }
+                    }
+                    
+                    // Đảm bảo luôn có đủ obstacle
+                    ensureObstacles();
+                    
+                    // Tăng cường spawn khi level cao
+                    if (currentLevel > 3) {
+                        if (frameCount % 10 === 0 && obstacles.length < maxSpawn - 2) {
+                            spawnObstacle();
+                            if (currentLevel > 6 && Math.random() < 0.4) {
+                                spawnObstacle();
+                            }
+                        }
+                    }
+                    
+                    // Đặc biệt: nếu số lượng quá ít, spawn gấp
+                    if (obstacles.length < 4) {
+                        for (let i = 0; i < 4; i++) {
+                            spawnObstacle();
+                        }
+                    }
+                    
+                    // Ở cấp độ cao, spawn thành từng đợt
+                    if (currentLevel > 5 && frameCount % 30 === 0) {
+                        for (let i = 0; i < 2; i++) {
+                            spawnObstacle();
+                        }
+                    }
+                }
+            }
+
+            // ---- Vẽ ----
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                // Nền đường
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                grad.addColorStop(0, '#b7defa');
+                grad.addColorStop(0.6, '#94c7e9');
+                grad.addColorStop(1, '#78b0d4');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Cỏ hai bên
+                ctx.fillStyle = '#8fc97c';
+                ctx.fillRect(0, 0, 48, H);
+                ctx.fillRect(W - 48, 0, 48, H);
+
+                // Hoa trang trí
+                for (let i = 0; i < 14; i++) {
+                    let x = 18 + (i % 2) * 70;
+                    let y = 24 + i * 30;
+                    if (x < 48) {
+                        ctx.fillStyle = i % 2 === 0 ? '#ffb347' : '#ff6f61';
+                        ctx.beginPath();
+                        ctx.arc(x, y, 9, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#f9f3b0';
+                        ctx.beginPath();
+                        ctx.arc(x - 4, y - 4, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    let x2 = W - 18 - (i % 2) * 70;
+                    if (x2 > W - 48) {
+                        ctx.fillStyle = i % 2 === 1 ? '#ffb347' : '#ff6f61';
+                        ctx.beginPath();
+                        ctx.arc(x2, y + 14, 9, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#f9f3b0';
+                        ctx.beginPath();
+                        ctx.arc(x2 - 4, y + 10, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Vạch kẻ đường
+                ctx.strokeStyle = '#faf3c0';
+                ctx.lineWidth = 5;
+                ctx.setLineDash([28, 28]);
+                ctx.beginPath();
+                ctx.moveTo(70, 0);
+                ctx.lineTo(70, H);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(W - 70, 0);
+                ctx.lineTo(W - 70, H);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = '#ffe484';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([30, 30]);
+                ctx.beginPath();
+                ctx.moveTo(100, 20);
+                ctx.lineTo(100, H - 20);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(W - 100, 20);
+                ctx.lineTo(W - 100, H - 20);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Vẽ chướng ngại vật
+                for (let ob of obstacles) {
+                    const hue = (ob.x * 0.8 + ob.y * 1.2) % 360;
+                    ctx.shadowColor = 'rgba(0,0,0,0.2)';
+                    ctx.shadowBlur = 14;
+                    ctx.fillStyle = `hsl(${hue}, 88%, 66%)`;
+                    ctx.beginPath();
+                    ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 14);
+                    ctx.fill();
+                    ctx.shadowBlur = 5;
+                    ctx.fillStyle = `hsl(${hue + 45}, 80%, 86%)`;
+                    ctx.beginPath();
+                    ctx.arc(ob.x + 12, ob.y + 12, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = `hsl(${hue - 35}, 80%, 86%)`;
+                    ctx.beginPath();
+                    ctx.arc(ob.x + ob.w - 12, ob.y + ob.h - 12, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                // Vẽ xe
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 18;
+
+                const cx = carX,
+                    cy = carY;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.beginPath();
+                ctx.roundRect(cx + 4, cy + 6, CAR_WIDTH - 8, 20, 12);
+                ctx.fill();
+
+                ctx.fillStyle = '#f7c35c';
+                ctx.beginPath();
+                ctx.roundRect(cx + 8, cy - 6, CAR_WIDTH - 16, 18, 14);
+                ctx.fill();
+
+                ctx.fillStyle = '#b3e4ff';
+                ctx.beginPath();
+                ctx.roundRect(cx + 14, cy - 2, 12, 12, 8);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(cx + CAR_WIDTH - 26, cy - 2, 12, 12, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffe066';
+                ctx.beginPath();
+                ctx.arc(cx + 6, cy + 16, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffb347';
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 6, cy + 16, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#222';
+                ctx.beginPath();
+                ctx.arc(cx + 14, cy + CAR_HEIGHT - 2, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 14, cy + CAR_HEIGHT - 2, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#666';
+                ctx.beginPath();
+                ctx.arc(cx + 14, cy + CAR_HEIGHT - 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 14, cy + CAR_HEIGHT - 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#2d1f0c';
+                ctx.beginPath();
+                ctx.arc(cx + 22, cy + 7, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 22, cy + 7, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + 30, cy + 14, 3.5, 0, Math.PI);
+                ctx.fill();
+
+                // Hiển thị thông tin
+                ctx.shadowBlur = 8;
+                ctx.font = 'bold 22px "Comic Sans MS", cursive';
+                ctx.fillStyle = '#2f1d0c';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`⚡ Tốc độ: ${speed.toFixed(1)}`, 20, 20);
+                ctx.fillStyle = '#4a2e1a';
+                ctx.fillText(`⏱ ${Math.floor(playTime)}s`, 20, 50);
+                ctx.fillText(`🚧 ${obstacles.length}`, 20, 80);
+
+                // Game over
+                if (gameOver) {
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.font = 'bold 60px "Comic Sans MS", cursive';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#fef7d2';
+                    ctx.shadowColor = '#4a2e1a';
+                    ctx.shadowBlur = 24;
+                    ctx.fillText('😵💥 Oops!', W / 2, H / 2 - 35);
+                    ctx.font = 'bold 38px "Comic Sans MS", cursive';
+                    ctx.fillText(`Bạn đã sống ${Math.floor(playTime)} giây!`, W / 2, H / 2 + 65);
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.shadowBlur = 0;
+            }
+
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.moveTo(x + r, y);
+                this.lineTo(x + w - r, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + r);
+                this.lineTo(x + w, y + h - r);
+                this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                this.lineTo(x + r, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - r);
+                this.lineTo(x, y + r);
+                this.quadraticCurveTo(x, y, x + r, y);
+                this.closePath();
+                return this;
+            };
+
+            // ---- Vòng lặp game ----
+            function gameLoop() {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+
+            // ---- Điều khiển ----
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            function setMoveLeft(val) { moveLeft = val; }
+
+            function setMoveRight(val) { moveRight = val; }
+
+            function attachButtonEvents(btn, onStart, onEnd) {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    onStart();
+                });
+                btn.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                });
+                btn.addEventListener('mouseleave', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                });
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    onStart();
+                }, { passive: false });
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                }, { passive: false });
+                btn.addEventListener('touchcancel', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                }, { passive: false });
+            }
+
+            attachButtonEvents(btnLeft,
+                () => { setMoveLeft(true);
+                    setMoveRight(false); },
+                () => { setMoveLeft(false); }
+            );
+            attachButtonEvents(btnRight,
+                () => { setMoveRight(true);
+                    setMoveLeft(false); },
+                () => { setMoveRight(false); }
+            );
+
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A') {
+                    e.preventDefault();
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else if (key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D') {
+                    e.preventDefault();
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                const key = e.key;
+                if (key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A') {
+                    e.preventDefault();
+                    setMoveLeft(false);
+                } else if (key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D') {
+                    e.preventDefault();
+                    setMoveRight(false);
+                }
+            });
+
+            let isDragging = false;
+
+            function getCanvasCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                return (clientX - rect.left) * scaleX;
+            }
+
+            function onDragStart(e) {
+                e.preventDefault();
+                isDragging = true;
+                if (gameOver) return;
+                const x = getCanvasCoords(e);
+                const carCenter = carX + CAR_WIDTH / 2;
+                if (x < carCenter) {
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else {
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            }
+
+            function onDragMove(e) {
+                e.preventDefault();
+                if (!isDragging || gameOver) return;
+                const x = getCanvasCoords(e);
+                const carCenter = carX + CAR_WIDTH / 2;
+                if (x < carCenter - 6) {
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else if (x > carCenter + 6) {
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            }
+
+            function onDragEnd(e) {
+                e.preventDefault();
+                isDragging = false;
+                setMoveLeft(false);
+                setMoveRight(false);
+            }
+
+            canvas.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            canvas.addEventListener('touchstart', onDragStart, { passive: false });
+            window.addEventListener('touchmove', onDragMove, { passive: false });
+            window.addEventListener('touchend', onDragEnd, { passive: false });
+            window.addEventListener('touchcancel', onDragEnd, { passive: false });
+
+            // Nút chơi lại
+            const newRestartBtn = restartBtn.cloneNode(true);
+            restartBtn.parentNode.replaceChild(newRestartBtn, restartBtn);
+
+            newRestartBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                initGame();
+                setMoveLeft(false);
+                setMoveRight(false);
+                isDragging = false;
+            });
+
+            newRestartBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                initGame();
+                setMoveLeft(false);
+                setMoveRight(false);
+                isDragging = false;
+            }, { passive: false });
+
+            initGame();
+            gameLoop();
+        })();
+    </script>
+</body>
+</html>            letter-spacing: 6px;
+            opacity: 0.8;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            background: #9fd9ff;
+            border-radius: 50px 50px 30px 30px;
+            box-shadow: inset 0 -8px 0 #6f9bc0, 0 10px 25px rgba(0, 0, 0, 0.25);
+            border: 6px solid #ffd966;
+            touch-action: none;
+            cursor: grab;
+            margin: 0 auto;
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 0 4px;
+        }
+
+        .score-box {
+            background: #fef7d2;
+            padding: 12px 24px;
+            border-radius: 60px;
+            border: 5px solid #ffaa5e;
+            box-shadow: 0 8px 0 #b16f3a;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #4d2b12;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .score-box span {
+            background: #ffdbb5;
+            padding: 0 16px;
+            border-radius: 40px;
+            font-size: 1.8rem;
+            min-width: 60px;
+            text-align: center;
+            color: #3f2b14;
+        }
+
+        .score-box .level {
+            background: #ffaa5e;
+            color: #2f1d0c;
+            font-size: 1.4rem;
+            padding: 0 16px;
+            border-radius: 40px;
+            box-shadow: inset 0 -3px 0 #b16f3a;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            background: #fcd38d;
+            border: 5px solid #ffb159;
+            border-radius: 70px;
+            padding: 8px 28px;
+            font-size: 3.2rem;
+            font-weight: bold;
+            color: #3d2410;
+            box-shadow: 0 8px 0 #aa6f34;
+            cursor: pointer;
+            transition: all 0.04s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 100px;
+            line-height: 1;
+            touch-action: manipulation;
+            background: #ffe3a8;
+            letter-spacing: 4px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .ctrl-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #aa6f34;
+            background: #fbc97a;
+        }
+
+        .ctrl-btn-left::before {
+            content: "◀";
+            font-size: 2.8rem;
+            margin-right: 6px;
+        }
+        .ctrl-btn-right::after {
+            content: "▶";
+            font-size: 2.8rem;
+            margin-left: 6px;
+        }
+
+        .dashboard-bottom {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+            padding: 0 4px;
+        }
+
+        .restart-btn {
+            background: #ffb07c;
+            border: none;
+            border-radius: 80px;
+            padding: 14px 50px;
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #2f1d0c;
+            box-shadow: 0 9px 0 #a55f2e;
+            cursor: pointer;
+            transition: all 0.06s ease;
+            border: 4px solid #ffddb0;
+            font-family: inherit;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 10;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .restart-btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 2px 0 #a55f2e;
+        }
+
+        .restart-btn:hover {
+            background: #ffc489;
+        }
+
+        @media (max-width: 780px) {
+            .game-container {
+                padding: 16px 16px 22px 16px;
+                border-radius: 50px;
+            }
+            .game-title {
+                font-size: 1.8rem;
+            }
+            .game-title .sub {
+                font-size: 0.8rem;
+            }
+            .score-box {
+                font-size: 1.2rem;
+                padding: 8px 14px;
+                gap: 8px;
+            }
+            .score-box span {
+                font-size: 1.4rem;
+                min-width: 50px;
+                padding: 0 10px;
+            }
+            .score-box .level {
+                font-size: 1.1rem;
+                padding: 0 12px;
+            }
+            .restart-btn {
+                font-size: 1.4rem;
+                padding: 12px 30px;
+                min-width: 150px;
+            }
+            .ctrl-btn {
+                font-size: 2.2rem;
+                min-width: 70px;
+                padding: 6px 16px;
+            }
+            .ctrl-btn-left::before,
+            .ctrl-btn-right::after {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .dashboard-top {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .control-buttons {
+                justify-content: center;
+            }
+            .score-box {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .ctrl-btn {
+                min-width: 90px;
+                font-size: 2.8rem;
+                padding: 10px 12px;
+                flex: 1;
+            }
+            .game-title {
+                font-size: 1.5rem;
+            }
+            .game-title .sub {
+                font-size: 0.7rem;
+            }
+            .dashboard-bottom {
+                margin-top: 12px;
+            }
+            .restart-btn {
+                font-size: 1.3rem;
+                padding: 10px 20px;
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .ctrl-btn {
+                min-width: 70px;
+                font-size: 2.2rem;
+                padding: 6px 8px;
+            }
+            .game-title {
+                font-size: 1.2rem;
+            }
+            .game-title .sub {
+                font-size: 0.6rem;
+            }
+            .restart-btn {
+                font-size: 1.1rem;
+                padding: 8px 16px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="game-title">
+            🚗 Lái Ô Tô Bíp Bíp
+            <span class="sub">✧ Bảo Duy ✧</span>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="506"></canvas>
+
+        <div class="dashboard-top">
+            <div class="score-box">
+                🏆 <span id="scoreDisplay">0</span>
+                <span class="level" id="levelDisplay">⭐ Cấp 1</span>
+            </div>
+
+            <div class="control-buttons">
+                <button class="ctrl-btn ctrl-btn-left" id="btnLeft">Trái</button>
+                <button class="ctrl-btn ctrl-btn-right" id="btnRight">Phải</button>
+            </div>
+        </div>
+
+        <div class="dashboard-bottom">
+            <button class="restart-btn" id="restartBtn">🔄 Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const levelSpan = document.getElementById('levelDisplay');
+            const restartBtn = document.getElementById('restartBtn');
+
+            const W = 900;
+            const H = 506;
+
+            const CAR_WIDTH = 58;
+            const CAR_HEIGHT = 38;
+            const OBSTACLE_SIZE = 38;
+            const MAX_OBSTACLES = 25;
+
+            // Trạng thái
+            let carX = 420;
+            let carY = 410;
+            let obstacles = [];
+            let score = 0;
+            let gameOver = false;
+            let playTime = 0;
+            let frameCount = 0;
+
+            let baseSpeed = 2.8;
+            let speed = baseSpeed;
+            let currentLevel = 1;
+
+            let moveLeft = false;
+            let moveRight = false;
+
+            // ---- Khởi tạo ----
+            function initGame() {
+                carX = (W - CAR_WIDTH) / 2;
+                carY = H - 90;
+                obstacles = [];
+                score = 0;
+                gameOver = false;
+                playTime = 0;
+                frameCount = 0;
+                speed = baseSpeed;
+                currentLevel = 1;
+                moveLeft = false;
+                moveRight = false;
+
+                // Sinh nhiều chướng ngại vật ban đầu
+                for (let i = 0; i < 12; i++) {
+                    const x = 30 + Math.random() * (W - 60 - OBSTACLE_SIZE);
+                    const y = -(i * 70) - 80 - Math.random() * 80;
+                    obstacles.push({ x, y, w: OBSTACLE_SIZE, h: OBSTACLE_SIZE });
+                }
+                updateUI();
+            }
+
+            function updateUI() {
+                scoreSpan.textContent = Math.floor(score);
+                levelSpan.textContent = `⭐ Cấp ${currentLevel}`;
+            }
+
+            // ---- Sinh chướng ngại vật ----
+            function spawnObstacle() {
+                if (gameOver) return;
+                
+                let attempts = 0;
+                let newX;
+                let overlapping;
+                const maxAttempts = 80;
+                
+                do {
+                    newX = 20 + Math.random() * (W - 40 - OBSTACLE_SIZE);
+                    overlapping = false;
+                    
+                    // Kiểm tra không đè lên xe
+                    const carLeft = carX - 30;
+                    const carRight = carX + CAR_WIDTH + 30;
+                    if (newX + OBSTACLE_SIZE > carLeft && newX < carRight) {
+                        overlapping = true;
+                    }
+                    
+                    // Kiểm tra không đè lên obstacle khác
+                    for (let ob of obstacles) {
+                        const distance = Math.abs(ob.x - newX);
+                        if (distance < OBSTACLE_SIZE + 20 && ob.y < 200) {
+                            overlapping = true;
+                            break;
+                        }
+                    }
+                    
+                    attempts++;
+                    if (attempts > maxAttempts) break;
+                } while (overlapping);
+
+                // Nếu không tìm được vị trí, đặt ngẫu nhiên
+                if (attempts > maxAttempts) {
+                    newX = 30 + Math.random() * (W - 60 - OBSTACLE_SIZE);
+                }
+
+                obstacles.push({
+                    x: newX,
+                    y: -OBSTACLE_SIZE - Math.random() * 60,
+                    w: OBSTACLE_SIZE,
+                    h: OBSTACLE_SIZE
+                });
+
+                // Giới hạn số lượng
+                const maxAllowed = MAX_OBSTACLES + Math.floor(currentLevel * 1.5);
+                if (obstacles.length > maxAllowed + 10) {
+                    obstacles = obstacles.slice(-maxAllowed);
+                }
+            }
+
+            // ---- Đảm bảo luôn có đủ chướng ngại vật ----
+            function ensureObstacles() {
+                const minObstacles = Math.min(6 + Math.floor(currentLevel * 1.2), 15);
+                const needToSpawn = minObstacles - obstacles.length;
+                
+                if (needToSpawn > 0 && !gameOver) {
+                    for (let i = 0; i < needToSpawn + 2; i++) {
+                        spawnObstacle();
+                    }
+                }
+            }
+
+            // ---- Cập nhật ----
+            function update() {
+                if (gameOver) return;
+
+                frameCount++;
+                playTime += 1 / 60;
+
+                // Cập nhật cấp độ (nhanh hơn)
+                const newLevel = Math.floor(playTime / 4) + 1;
+                if (newLevel !== currentLevel) {
+                    currentLevel = newLevel;
+                    updateUI();
+                }
+
+                // Tăng tốc độ theo cấp (nhanh hơn)
+                speed = baseSpeed + (currentLevel - 1) * 0.8;
+                if (speed > 12.5) speed = 12.5;
+
+                // Tỷ lệ spawn tăng mạnh theo cấp
+                const spawnRate = 0.04 + (currentLevel - 1) * 0.025;
+                const maxSpawn = Math.min(MAX_OBSTACLES + Math.floor(currentLevel * 1.5), 28);
+
+                // Di chuyển xe
+                if (moveLeft && carX > 2) {
+                    carX -= 6.8;
+                }
+                if (moveRight && carX < W - CAR_WIDTH - 2) {
+                    carX += 6.8;
+                }
+
+                // Cập nhật vị trí obstacles
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const ob = obstacles[i];
+                    ob.y += speed;
+
+                    // Va chạm với xe
+                    if (!gameOver) {
+                        if (ob.x < carX + CAR_WIDTH - 2 &&
+                            ob.x + ob.w > carX + 2 &&
+                            ob.y < carY + CAR_HEIGHT - 2 &&
+                            ob.y + ob.h > carY + 2) {
+                            gameOver = true;
+                            break;
+                        }
+                    }
+
+                    // Xóa khi ra khỏi màn hình và cộng điểm
+                    if (ob.y > H + 50) {
+                        obstacles.splice(i, 1);
+                        if (!gameOver) {
+                            score += 5 + Math.floor(currentLevel * 0.8);
+                            updateUI();
+                        }
+                    }
+                }
+
+                // Sinh chướng ngại vật mới - TĂNG CƯỜNG
+                if (!gameOver) {
+                    // Spawn theo xác suất cao
+                    if (obstacles.length < maxSpawn) {
+                        if (Math.random() < spawnRate) {
+                            spawnObstacle();
+                            // Thỉnh thoảng spawn thêm 1 cái nữa
+                            if (currentLevel > 3 && Math.random() < 0.3) {
+                                spawnObstacle();
+                            }
+                        }
+                    }
+                    
+                    // Đảm bảo luôn có đủ obstacle
+                    ensureObstacles();
+                    
+                    // Tăng cường spawn khi level cao
+                    if (currentLevel > 3) {
+                        if (frameCount % 10 === 0 && obstacles.length < maxSpawn - 2) {
+                            spawnObstacle();
+                            if (currentLevel > 6 && Math.random() < 0.4) {
+                                spawnObstacle();
+                            }
+                        }
+                    }
+                    
+                    // Đặc biệt: nếu số lượng quá ít, spawn gấp
+                    if (obstacles.length < 4) {
+                        for (let i = 0; i < 4; i++) {
+                            spawnObstacle();
+                        }
+                    }
+                    
+                    // Ở cấp độ cao, spawn thành từng đợt
+                    if (currentLevel > 5 && frameCount % 30 === 0) {
+                        for (let i = 0; i < 2; i++) {
+                            spawnObstacle();
+                        }
+                    }
+                }
+            }
+
+            // ---- Vẽ ----
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                // Nền đường
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                grad.addColorStop(0, '#b7defa');
+                grad.addColorStop(0.6, '#94c7e9');
+                grad.addColorStop(1, '#78b0d4');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Cỏ hai bên
+                ctx.fillStyle = '#8fc97c';
+                ctx.fillRect(0, 0, 48, H);
+                ctx.fillRect(W - 48, 0, 48, H);
+
+                // Hoa trang trí
+                for (let i = 0; i < 14; i++) {
+                    let x = 18 + (i % 2) * 70;
+                    let y = 24 + i * 30;
+                    if (x < 48) {
+                        ctx.fillStyle = i % 2 === 0 ? '#ffb347' : '#ff6f61';
+                        ctx.beginPath();
+                        ctx.arc(x, y, 9, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#f9f3b0';
+                        ctx.beginPath();
+                        ctx.arc(x - 4, y - 4, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    let x2 = W - 18 - (i % 2) * 70;
+                    if (x2 > W - 48) {
+                        ctx.fillStyle = i % 2 === 1 ? '#ffb347' : '#ff6f61';
+                        ctx.beginPath();
+                        ctx.arc(x2, y + 14, 9, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#f9f3b0';
+                        ctx.beginPath();
+                        ctx.arc(x2 - 4, y + 10, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Vạch kẻ đường
+                ctx.strokeStyle = '#faf3c0';
+                ctx.lineWidth = 5;
+                ctx.setLineDash([28, 28]);
+                ctx.beginPath();
+                ctx.moveTo(70, 0);
+                ctx.lineTo(70, H);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(W - 70, 0);
+                ctx.lineTo(W - 70, H);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = '#ffe484';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([30, 30]);
+                ctx.beginPath();
+                ctx.moveTo(100, 20);
+                ctx.lineTo(100, H - 20);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(W - 100, 20);
+                ctx.lineTo(W - 100, H - 20);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Vẽ chướng ngại vật
+                for (let ob of obstacles) {
+                    const hue = (ob.x * 0.8 + ob.y * 1.2) % 360;
+                    ctx.shadowColor = 'rgba(0,0,0,0.2)';
+                    ctx.shadowBlur = 14;
+                    ctx.fillStyle = `hsl(${hue}, 88%, 66%)`;
+                    ctx.beginPath();
+                    ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 14);
+                    ctx.fill();
+                    ctx.shadowBlur = 5;
+                    ctx.fillStyle = `hsl(${hue + 45}, 80%, 86%)`;
+                    ctx.beginPath();
+                    ctx.arc(ob.x + 12, ob.y + 12, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = `hsl(${hue - 35}, 80%, 86%)`;
+                    ctx.beginPath();
+                    ctx.arc(ob.x + ob.w - 12, ob.y + ob.h - 12, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                // Vẽ xe
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 18;
+
+                const cx = carX,
+                    cy = carY;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.beginPath();
+                ctx.roundRect(cx + 4, cy + 6, CAR_WIDTH - 8, 20, 12);
+                ctx.fill();
+
+                ctx.fillStyle = '#f7c35c';
+                ctx.beginPath();
+                ctx.roundRect(cx + 8, cy - 6, CAR_WIDTH - 16, 18, 14);
+                ctx.fill();
+
+                ctx.fillStyle = '#b3e4ff';
+                ctx.beginPath();
+                ctx.roundRect(cx + 14, cy - 2, 12, 12, 8);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(cx + CAR_WIDTH - 26, cy - 2, 12, 12, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffe066';
+                ctx.beginPath();
+                ctx.arc(cx + 6, cy + 16, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffb347';
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 6, cy + 16, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#222';
+                ctx.beginPath();
+                ctx.arc(cx + 14, cy + CAR_HEIGHT - 2, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 14, cy + CAR_HEIGHT - 2, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#666';
+                ctx.beginPath();
+                ctx.arc(cx + 14, cy + CAR_HEIGHT - 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 14, cy + CAR_HEIGHT - 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#2d1f0c';
+                ctx.beginPath();
+                ctx.arc(cx + 22, cy + 7, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + CAR_WIDTH - 22, cy + 7, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + 30, cy + 14, 3.5, 0, Math.PI);
+                ctx.fill();
+
+                // Hiển thị thông tin
+                ctx.shadowBlur = 8;
+                ctx.font = 'bold 22px "Comic Sans MS", cursive';
+                ctx.fillStyle = '#2f1d0c';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`⚡ Tốc độ: ${speed.toFixed(1)}`, 20, 20);
+                ctx.fillStyle = '#4a2e1a';
+                ctx.fillText(`⏱ ${Math.floor(playTime)}s`, 20, 50);
+                ctx.fillText(`🚧 ${obstacles.length}`, 20, 80);
+
+                // Game over
+                if (gameOver) {
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.font = 'bold 60px "Comic Sans MS", cursive';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#fef7d2';
+                    ctx.shadowColor = '#4a2e1a';
+                    ctx.shadowBlur = 24;
+                    ctx.fillText('😵💥 Oops!', W / 2, H / 2 - 35);
+                    ctx.font = 'bold 38px "Comic Sans MS", cursive';
+                    ctx.fillText(`Bạn đã sống ${Math.floor(playTime)} giây!`, W / 2, H / 2 + 65);
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.shadowBlur = 0;
+            }
+
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.moveTo(x + r, y);
+                this.lineTo(x + w - r, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + r);
+                this.lineTo(x + w, y + h - r);
+                this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                this.lineTo(x + r, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - r);
+                this.lineTo(x, y + r);
+                this.quadraticCurveTo(x, y, x + r, y);
+                this.closePath();
+                return this;
+            };
+
+            // ---- Vòng lặp game ----
+            function gameLoop() {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+
+            // ---- Điều khiển ----
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            function setMoveLeft(val) { moveLeft = val; }
+
+            function setMoveRight(val) { moveRight = val; }
+
+            function attachButtonEvents(btn, onStart, onEnd) {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    onStart();
+                });
+                btn.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                });
+                btn.addEventListener('mouseleave', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                });
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    onStart();
+                }, { passive: false });
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                }, { passive: false });
+                btn.addEventListener('touchcancel', (e) => {
+                    e.preventDefault();
+                    onEnd();
+                }, { passive: false });
+            }
+
+            attachButtonEvents(btnLeft,
+                () => { setMoveLeft(true);
+                    setMoveRight(false); },
+                () => { setMoveLeft(false); }
+            );
+            attachButtonEvents(btnRight,
+                () => { setMoveRight(true);
+                    setMoveLeft(false); },
+                () => { setMoveRight(false); }
+            );
+
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A') {
+                    e.preventDefault();
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else if (key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D') {
+                    e.preventDefault();
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                const key = e.key;
+                if (key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A') {
+                    e.preventDefault();
+                    setMoveLeft(false);
+                } else if (key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D') {
+                    e.preventDefault();
+                    setMoveRight(false);
+                }
+            });
+
+            let isDragging = false;
+
+            function getCanvasCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                return (clientX - rect.left) * scaleX;
+            }
+
+            function onDragStart(e) {
+                e.preventDefault();
+                isDragging = true;
+                if (gameOver) return;
+                const x = getCanvasCoords(e);
+                const carCenter = carX + CAR_WIDTH / 2;
+                if (x < carCenter) {
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else {
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            }
+
+            function onDragMove(e) {
+                e.preventDefault();
+                if (!isDragging || gameOver) return;
+                const x = getCanvasCoords(e);
+                const carCenter = carX + CAR_WIDTH / 2;
+                if (x < carCenter - 6) {
+                    setMoveLeft(true);
+                    setMoveRight(false);
+                } else if (x > carCenter + 6) {
+                    setMoveRight(true);
+                    setMoveLeft(false);
+                }
+            }
+
+            function onDragEnd(e) {
+                e.preventDefault();
+                isDragging = false;
+                setMoveLeft(false);
+                setMoveRight(false);
+            }
+
+            canvas.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            canvas.addEventListener('touchstart', onDragStart, { passive: false });
+            window.addEventListener('touchmove', onDragMove, { passive: false });
+            window.addEventListener('touchend', onDragEnd, { passive: false });
+            window.addEventListener('touchcancel', onDragEnd, { passive: false });
+
+            // Nút chơi lại
+            const newRestartBtn = restartBtn.cloneNode(true);
+            restartBtn.parentNode.replaceChild(newRestartBtn, restartBtn);
+
+            newRestartBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                initGame();
+                setMoveLeft(false);
+                setMoveRight(false);
+                isDragging = false;
+            });
+
+            newRestartBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                initGame();
+                setMoveLeft(false);
+                setMoveRight(false);
+                isDragging = false;
+            }, { passive: false });
+
+            initGame();
+            gameLoop();
+        })();
+    </script>
+</body>
+  </html>
